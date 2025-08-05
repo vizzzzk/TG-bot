@@ -14,6 +14,13 @@ from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, filters, ContextTypes
 from telegram.error import Conflict
 
+# Import health check server for cloud deployments
+try:
+    from web_health import start_health_server
+    HEALTH_SERVER_AVAILABLE = True
+except ImportError:
+    HEALTH_SERVER_AVAILABLE = False
+
 # Environment-based configuration
 BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', "7774416386:AAFQmnbz1tZkTMDFtkKTY0VHH2K4pS8-L5o")
 CHAT_ID = os.getenv('TELEGRAM_CHAT_ID', "7774416386")
@@ -606,6 +613,11 @@ def main():
         logger.info("🚀 Starting Telegram Bot...")
         logger.info(f"Environment: {'Cloud' if is_cloud else 'Local'}")
         logger.info(f"API Key: {UPSTOX_API_KEY[:10]}...")
+        
+        # Start health check server for cloud deployments
+        if is_cloud and HEALTH_SERVER_AVAILABLE:
+            start_health_server()
+            logger.info("✅ Health check server started")
         
         application = Application.builder().token(BOT_TOKEN).build()
         
